@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'backend.dart';
 import 'models.dart';
 import 'ask.dart';
+import 'chat.dart';
 import 'util.dart';
 
 class FirebaseBackend implements Backend {
@@ -388,6 +389,76 @@ class FirebaseBackend implements Backend {
   Future<bool> isAdmin() async {
     final d = await _db.doc('users/${_auth.currentUser!.uid}').get();
     return d.exists && d.data()?['role'] == 'admin';
+  }
+
+  // ---------- private 1:1 chat ----------
+  @override
+  Stream<List<ChatInfo>> watchChats() {
+    final me = _auth.currentUser!.uid;
+    return _db.collection('chats').where('members', arrayContains: me).snapshots().map((s) {
+      final l = s.docs.map((d) {
+        final m = d.data();
+        final members = List<String>.from(m['members'] ?? []);
+        final other = members.firstWhere((x) => x != me, orElse: () => me);
+        final names = Map<String, dynamic>.from(m['names'] ?? {});
+        return ChatInfo(d.id, other, (names[other] ?? 'مستخدم') as String, (m['lastText'] ?? '') as String,
+            (m['lastAt'] as Timestamp?)?.toDate() ?? DateTime.now());
+      }).toList();
+      l.sort((a, b) => b.lastAt.compareTo(a.lastAt));
+      return l;
+    });
+  }
+
+  @override
+  Future<String> openChat(String otherUid, String otherName) async {
+    final me = _auth.currentUser!.uid;
+    final ids = [me, otherUid]..sort();
+    final id = ids.join('_');
+    final ref = _db.collection('chats').doc(id);
+    final snap = await ref.get();
+    if (!snap.exists) {
+      await ref.set({
+        'members': ids,
+        'names': {me: currentUser!.name, otherUid: otherName},
+        'lastText': '',
+        'lastAt': FieldValue.serverTimestamp(),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }
+    return id;
+  }
+
+  @override
+  Stream<List<ChatMsg>> watchMessages(String cid) => _db
+      .collection('chats/$cid/messages')
+      .orderBy('createdAt')
+      .snapshots()
+      .map((s) => s.docs.map((d) {
+            final m = d.data();
+            return ChatMsg(d.id, (m['from'] ?? '') as String, (m['text'] ?? '') as String,
+                (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now());
+          }).toList());
+
+  @override
+  Future<void> sendMessage(String cid, String text) async {
+    final me = _auth.currentUser!.uid;
+    await _db.collection('chats/$cid/messages').add({
+      'from': me,
+      'text': text,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+    try {
+      await _db.collection('chats').doc(cid).update({
+        'lastText': text.length > 80 ? text.substring(0, 80) : text,
+        'lastAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> setBlocked(String otherUid, bool on) {
+    final ref = _db.doc('users/${_auth.currentUser!.uid}/blocked/$otherUid');
+    return on ? ref.set({'createdAt': FieldValue.serverTimestamp()}) : ref.delete();
   }
 
   @override

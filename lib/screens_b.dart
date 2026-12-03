@@ -10,20 +10,13 @@ import 'donate.dart';
 import 'favs.dart';
 import 'voice.dart';
 import 'ask.dart';
+import 'chat.dart';
 import 'translate.dart';
 import 'screens_a.dart';
 import 'theme.dart';
 import 'util.dart';
 
 // ---------------- chats (not built yet) ----------------
-
-class ChatsScreen extends StatelessWidget {
-  const ChatsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Center(
-      child: Empty(Icons.chat_bubble_outline,
-          'المحادثات المباشرة قريبا.\nدلوقتي التواصل بيكون من خلال الردود على المشكلات.'));
-}
 
 // ---------------- more ----------------
 

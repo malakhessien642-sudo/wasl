@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'models.dart';
 import 'ask.dart';
+import 'chat.dart';
 import 'util.dart';
 
 abstract class Backend {
@@ -48,6 +49,13 @@ abstract class Backend {
   Stream<List<AskPost>> watchPendingAsks();
   Future<void> setAskStatus(AskPost p, String status);
   Future<bool> isAdmin();
+
+  // Private 1:1 chat
+  Stream<List<ChatInfo>> watchChats();
+  Future<String> openChat(String otherUid, String otherName);
+  Stream<List<ChatMsg>> watchMessages(String cid);
+  Future<void> sendMessage(String cid, String text);
+  Future<void> setBlocked(String otherUid, bool on);
   Future<Map<String, int>> stats();
 }
 
@@ -316,6 +324,31 @@ class LocalBackend implements Backend {
   Future<void> setAskStatus(AskPost p, String status) async {}
   @override
   Future<bool> isAdmin() async => false;
+
+  final Map<String, List<ChatMsg>> _msgs = {};
+  final Map<String, ChatInfo> _chats = {};
+  @override
+  Stream<List<ChatInfo>> watchChats() => _derive(() => _chats.values.toList());
+  @override
+  Future<String> openChat(String otherUid, String otherName) async {
+    final id = 'c_$otherUid';
+    _chats.putIfAbsent(id, () => ChatInfo(id, otherUid, otherName, '', DateTime.now()));
+    _bump();
+    return id;
+  }
+
+  @override
+  Stream<List<ChatMsg>> watchMessages(String cid) => _derive(() => [...(_msgs[cid] ?? [])]);
+  @override
+  Future<void> sendMessage(String cid, String text) async {
+    (_msgs[cid] ??= []).add(ChatMsg('m${_n++}', 'me', text, DateTime.now()));
+    final c = _chats[cid];
+    if (c != null) _chats[cid] = ChatInfo(c.id, c.otherUid, c.otherName, text, DateTime.now());
+    _bump();
+  }
+
+  @override
+  Future<void> setBlocked(String otherUid, bool on) async {}
   @override
   Future<Map<String, int>> stats() async => {
         'problems': _problems.length,

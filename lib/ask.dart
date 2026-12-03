@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'main.dart' show app;
+import 'chat.dart';
 import 'theme.dart';
 import 'util.dart';
 
@@ -163,7 +164,10 @@ class AskDetail extends StatelessWidget {
                           if (a.status != 'approved') const Padding(padding: EdgeInsets.only(bottom: 6), child: Chip2('قيد المراجعة (ظاهر ليكي بس)', C.amber)),
                           Text(a.text, style: const TextStyle(height: 1.6)),
                           const SizedBox(height: 4),
-                          Text('${a.authorName} · ${ago(a.createdAt)}', style: const TextStyle(color: C.sub, fontSize: 12)),
+                          Row(children: [
+                            Expanded(child: Text('${a.authorName} · ${ago(a.createdAt)}', style: const TextStyle(color: C.sub, fontSize: 12))),
+                            MessageButton(a.authorId, a.authorName),
+                          ]),
                         ])),
                       ),
                   ]);

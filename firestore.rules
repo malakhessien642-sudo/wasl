@@ -158,6 +158,56 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.authorId == me() || isAdmin());
     }
 
+    // ---------- private 1:1 chat ----------
+    // chat id = the two uids sorted and joined with '_'. Only the two members can read.
+    // Admin can read/delete (moderation of reported chats). No photos or files.
+    // A user can be banned by hand: set `banned: true` on their users/{uid} doc in the console.
+    function notBanned() { return !userDoc(me()).data.get('banned', false); }
+    match /chats/{cid} {
+      allow read: if signedIn() && (me() in resource.data.members || isAdmin());
+      allow create: if signedIn() && notBanned()
+        && request.resource.data.keys().hasOnly(['members', 'names', 'lastText', 'lastAt', 'createdAt'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 2
+        && me() in request.resource.data.members
+        && request.resource.data.members[0] != request.resource.data.members[1]
+        && cid == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+        && request.resource.data.lastText == ''
+        && request.resource.data.lastAt == request.time
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && notBanned() && me() in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastText', 'lastAt'])
+        && request.resource.data.lastText is string && request.resource.data.lastText.size() <= 80;
+      allow delete: if isAdmin();
+
+      match /messages/{mid} {
+        allow read: if signedIn() && (me() in get(/databases/$(database)/documents/chats/$(cid)).data.members || isAdmin());
+        allow create: if signedIn() && notBanned()
+          && me() in get(/databases/$(database)/documents/chats/$(cid)).data.members
+          // the other member must not have blocked me
+          && !exists(/databases/$(database)/documents/users/$(
+               get(/databases/$(database)/documents/chats/$(cid)).data.members[0] == me()
+                 ? get(/databases/$(database)/documents/chats/$(cid)).data.members[1]
+                 : get(/databases/$(database)/documents/chats/$(cid)).data.members[0]
+             )/blocked/$(me()))
+          && request.resource.data.keys().hasOnly(['from', 'text', 'createdAt'])
+          && request.resource.data.from == me()
+          && request.resource.data.createdAt == request.time
+          && okStr(request.resource.data.text, 1, 500);
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // who I have blocked (only I can read/write my list)
+    match /users/{uid}/blocked/{target} {
+      allow read: if signedIn() && uid == me();
+      allow create: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && uid == me();
+      allow update: if false;
+    }
+
     // ---------- reports ----------
     match /reports/{rid} {
       allow create: if signedIn()

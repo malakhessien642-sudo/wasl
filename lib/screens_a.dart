@@ -8,6 +8,7 @@ import 'jobs.dart';
 import 'guide.dart';
 import 'donate.dart';
 import 'voice.dart';
+import 'chat.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:share_plus/share_plus.dart';
@@ -952,6 +953,7 @@ class _SolutionCardState extends State<_SolutionCard> {
             const SizedBox(width: 8),
             Expanded(child: Text('${s.authorName} · ${ago(s.createdAt)}', style: const TextStyle(color: C.sub, fontSize: 12))),
             if (accepted) const Chip2('حل مقبول', C.green),
+            MessageButton(s.authorId, s.authorName),
           ]),
           const SizedBox(height: 8),
           Text(s.text, style: const TextStyle(height: 1.7)),
