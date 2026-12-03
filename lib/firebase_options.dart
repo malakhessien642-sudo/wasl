@@ -14,11 +14,11 @@ const _web = FirebaseOptions(
 );
 
 const _android = FirebaseOptions(
-  apiKey: 'REPLACE',
-  appId: 'REPLACE',
-  messagingSenderId: 'REPLACE',
-  projectId: 'REPLACE',
-  storageBucket: 'REPLACE',
+  apiKey: 'AIzaSyChxCMp4UHhgFyvUoqC3JexvDeXLfvCUNU',
+  appId: '1:359782412021:android:f3c8d5e269f998f10b5fbc',
+  messagingSenderId: '359782412021',
+  projectId: 'wasl-cf880',
+  storageBucket: 'wasl-cf880.firebasestorage.app',
 );
 
 FirebaseOptions get currentOptions => kIsWeb ? _web : _android;
