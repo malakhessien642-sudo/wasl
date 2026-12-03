@@ -9,6 +9,7 @@ import 'guide.dart';
 import 'donate.dart';
 import 'favs.dart';
 import 'voice.dart';
+import 'ask.dart';
 import 'translate.dart';
 import 'screens_a.dart';
 import 'theme.dart';
@@ -45,6 +46,13 @@ class MoreScreen extends StatelessWidget {
     return ListView(padding: const EdgeInsets.all(18), children: [
       const Center(child: Text('المزيد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
       const SizedBox(height: 16),
+      item(Icons.help_outline, 'اسأل المجتمع', () => const AskScreen()),
+      FutureBuilder<bool>(
+        future: app.b.isAdmin(),
+        builder: (c, s) => (s.data ?? false)
+            ? item(Icons.admin_panel_settings_outlined, 'مراجعة المحتوى (مشرفة)', () => const AdminReviewScreen())
+            : const SizedBox.shrink(),
+      ),
       item(Icons.bookmark_border, 'المحفوظات', () => const FavoritesScreen()),
       item(Icons.menu_book_outlined, 'دليل WASL: مشاكل وحلول', () => const GuideScreen()),
       item(Icons.flash_on, 'حل سريع', () => const QuickScreen()),
@@ -645,7 +653,11 @@ class _NotifsState extends State<NotifsScreen> {
                                     await app.b.markRead(n);
                                   } catch (_) {}
                                 }
-                                if (n.problemId.isNotEmpty && context.mounted) openProblem(context, n.problemId);
+                                if (n.type == 'approved') {
+                                  if (context.mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => const AskScreen()));
+                                } else if (n.problemId.isNotEmpty && context.mounted) {
+                                  openProblem(context, n.problemId);
+                                }
                               },
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Container(

@@ -8,6 +8,9 @@ import 'jobs.dart';
 import 'guide.dart';
 import 'donate.dart';
 import 'voice.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:share_plus/share_plus.dart';
 import 'screens_b.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -535,6 +538,49 @@ class _AddScreenState extends State<AddScreen> {
   String category = 'gov';
   String? area;
   bool busy = false;
+  XFile? photo; // stays on this phone, never uploaded
+  String? mapsLink; // approximate (about 1 km), never uploaded
+
+  Future<void> pickPhoto(ImageSource s) async {
+    try {
+      final x = await ImagePicker().pickImage(source: s, maxWidth: 1600, imageQuality: 80);
+      if (x != null) setState(() => photo = x);
+    } catch (_) {
+      if (mounted) toast(context, 'مقدرتش أفتح الكاميرا أو المعرض');
+    }
+  }
+
+  Future<void> getLocation() async {
+    try {
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+        if (mounted) toast(context, 'محتاجين إذن الموقع');
+        return;
+      }
+      final p = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.low));
+      final lat = p.latitude.toStringAsFixed(2), lon = p.longitude.toStringAsFixed(2);
+      setState(() => mapsLink = 'https://www.google.com/maps?q=$lat,$lon');
+    } catch (_) {
+      if (mounted) toast(context, 'مقدرتش أحدد الموقع');
+    }
+  }
+
+  Future<void> shareToAuthority() async {
+    final t = title.text.trim();
+    if (t.length < 3) return toast(context, 'اكتب عنوان للمشكلة الأول');
+    final text = 'بلاغ: $t\n${details.text.trim()}\n${area != null ? 'المحافظة: $area\n' : ''}${mapsLink != null ? 'الموقع التقريبي: $mapsLink\n' : ''}';
+    try {
+      if (photo != null) {
+        await Share.shareXFiles([photo!], text: text);
+      } else {
+        await Share.share(text);
+      }
+    } catch (_) {
+      if (mounted) toast(context, 'المشاركة مش متاحة هنا');
+    }
+  }
 
   Future<void> send() async {
     final t = title.text.trim();
@@ -621,14 +667,21 @@ class _AddScreenState extends State<AddScreen> {
                 child: Text('بنحفظ اسم المحافظة بس، من غير موقع دقيق، للخصوصية.',
                     style: TextStyle(color: C.sub, fontSize: 12))),
             const SizedBox(height: 14),
-            Panel(
-              onTap: () => toast(context, 'رفع الصور هيتضاف قريبا'),
-              child: const Row(children: [
-                Icon(Icons.image_outlined, color: C.sub, size: 30),
-                SizedBox(width: 12),
-                Expanded(child: Text('إضافة صورة (قريبا)', style: TextStyle(color: C.sub))),
-              ]),
-            ),
+            const Text('تقرير للجهة المختصة (اختياري)', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            const Text('الصورة والموقع بيفضلوا على تليفونك ومش بيترفعوا على WASL. بتبعتيهم بنفسك للجهة (واتساب أو إيميل أو تطبيق الجهة).',
+                style: TextStyle(color: C.sub, fontSize: 12, height: 1.5)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(onPressed: () => pickPhoto(ImageSource.camera), icon: const Icon(Icons.photo_camera_outlined, size: 18), label: const Text('صورة بالكاميرا')),
+              OutlinedButton.icon(onPressed: () => pickPhoto(ImageSource.gallery), icon: const Icon(Icons.image_outlined, size: 18), label: const Text('من المعرض')),
+              OutlinedButton.icon(onPressed: getLocation, icon: const Icon(Icons.my_location, size: 18), label: Text(mapsLink == null ? 'موقعي التقريبي' : 'اتحدد الموقع ✓')),
+              FilledButton.icon(onPressed: shareToAuthority, icon: const Icon(Icons.send_outlined, size: 18), label: const Text('ابعتي للجهة')),
+            ]),
+            if (photo != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('الصورة جاهزة للإرسال: ${photo!.name}', style: const TextStyle(color: C.teal, fontSize: 12))),
+            const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('البلاغ الرسمي بيتقدم للجهة المختصة بنفسك، WASL مش بيبلغ نيابة عنك.', style: TextStyle(color: C.amber, fontSize: 12))),
             if (qm.isNotEmpty) ...[
               const SizedBox(height: 18),
               const Text('حل سريع ممكن يفيدك دلوقتي', style: TextStyle(fontWeight: FontWeight.w700)),

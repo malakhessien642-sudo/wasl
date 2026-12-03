@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'models.dart';
+import 'ask.dart';
 import 'util.dart';
 
 abstract class Backend {
@@ -38,6 +39,15 @@ abstract class Backend {
   Stream<List<Notif>> watchNotifs();
   Future<void> markRead(Notif n);
   Future<void> report(String pid, String reason);
+
+  // Ask the community (everything starts pending until an admin approves it)
+  Stream<List<AskPost>> watchAsks();
+  Future<void> addAsk(String text);
+  Stream<List<AskPost>> watchAnswers(String askId);
+  Future<void> addAnswer(String askId, String text);
+  Stream<List<AskPost>> watchPendingAsks();
+  Future<void> setAskStatus(AskPost p, String status);
+  Future<bool> isAdmin();
   Future<Map<String, int>> stats();
 }
 
@@ -280,6 +290,32 @@ class LocalBackend implements Backend {
 
   @override
   Future<void> report(String pid, String reason) async {}
+
+  final List<AskPost> _asks = [];
+  @override
+  Stream<List<AskPost>> watchAsks() =>
+      _derive(() => _asks.where((a) => a.kind == 'q').toList().reversed.toList());
+  @override
+  Future<void> addAsk(String text) async {
+    _asks.add(AskPost('a${_n++}', 'q', text, 'me', _user?.name ?? '', 'pending', null, DateTime.now()));
+    _bump();
+  }
+
+  @override
+  Stream<List<AskPost>> watchAnswers(String askId) =>
+      _derive(() => _asks.where((a) => a.kind == 'a' && a.parentId == askId).toList());
+  @override
+  Future<void> addAnswer(String askId, String text) async {
+    _asks.add(AskPost('a${_n++}', 'a', text, 'me', _user?.name ?? '', 'pending', askId, DateTime.now()));
+    _bump();
+  }
+
+  @override
+  Stream<List<AskPost>> watchPendingAsks() => _derive(() => <AskPost>[]);
+  @override
+  Future<void> setAskStatus(AskPost p, String status) async {}
+  @override
+  Future<bool> isAdmin() async => false;
   @override
   Future<Map<String, int>> stats() async => {
         'problems': _problems.length,

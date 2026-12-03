@@ -60,6 +60,9 @@ service cloud.firestore {
               && request.resource.data.solutionId is string
               && get(/databases/$(database)/documents/problems/$(request.resource.data.problemId)).data.authorId == me()
               && get(/databases/$(database)/documents/problems/$(request.resource.data.problemId)/solutions/$(request.resource.data.solutionId)).data.authorId == uid)
+            ||
+            // admin tells a user their question / answer was approved
+            (request.resource.data.type == 'approved' && isAdmin() && !('solutionId' in request.resource.data))
           );
       }
     }
@@ -131,6 +134,29 @@ service cloud.firestore {
     // collection-group reads for stats counts (signed-in only)
     match /{path=**}/solutions/{sid} { allow read: if signedIn(); }
     match /{path=**}/votes/{vid} { allow read: if signedIn(); }
+
+    // ---------- ask the community (questions kind 'q', answers kind 'a') ----------
+    // Everything starts 'pending' and is invisible to others until an admin approves it.
+    match /asks/{aid} {
+      allow read: if signedIn()
+        && (resource.data.status == 'approved' || resource.data.authorId == me() || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'text', 'authorId', 'authorName', 'status', 'createdAt', 'parentId'])
+        && request.resource.data.keys().hasAll(['kind', 'text', 'authorId', 'authorName', 'status', 'createdAt'])
+        && request.resource.data.kind in ['q', 'a']
+        && request.resource.data.authorId == me()
+        && request.resource.data.authorName == myName()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && okStr(request.resource.data.text, 3, 600)
+        && (request.resource.data.kind == 'q' ? !('parentId' in request.resource.data)
+            : (okStr(request.resource.data.get('parentId', ''), 1, 64)
+               && get(/databases/$(database)/documents/asks/$(request.resource.data.parentId)).data.status == 'approved'));
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt'])
+        && request.resource.data.status in ['approved', 'hidden', 'pending'];
+      allow delete: if signedIn() && (resource.data.authorId == me() || isAdmin());
+    }
 
     // ---------- reports ----------
     match /reports/{rid} {

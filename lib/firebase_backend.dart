@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'backend.dart';
 import 'models.dart';
+import 'ask.dart';
 import 'util.dart';
 
 class FirebaseBackend implements Backend {
@@ -282,6 +283,112 @@ class FirebaseBackend implements Backend {
         'reason': reason,
         'createdAt': FieldValue.serverTimestamp(),
       });
+
+  // ---------- ask the community ----------
+  AskPost _ask(DocumentSnapshot<Map<String, dynamic>> d) {
+    final m = d.data()!;
+    return AskPost(
+        d.id,
+        (m['kind'] ?? 'q') as String,
+        (m['text'] ?? '') as String,
+        (m['authorId'] ?? '') as String,
+        (m['authorName'] ?? '') as String,
+        (m['status'] ?? 'pending') as String,
+        m['parentId'] as String?,
+        (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now());
+  }
+
+  /// Merge two query streams (approved ones + my own) without duplicates, oldest/newest sorting by [newestFirst].
+  Stream<List<AskPost>> _merge(Query<Map<String, dynamic>> a, Query<Map<String, dynamic>> b, bool newestFirst) {
+    late StreamController<List<AskPost>> c;
+    List<AskPost> la = [], lb = [];
+    final subs = <StreamSubscription>[];
+    void emit() {
+      final m = <String, AskPost>{for (final p in [...la, ...lb]) p.id: p};
+      final l = m.values.toList()
+        ..sort((x, y) => newestFirst ? y.createdAt.compareTo(x.createdAt) : x.createdAt.compareTo(y.createdAt));
+      c.add(l);
+    }
+
+    c = StreamController<List<AskPost>>(
+      onListen: () {
+        subs.add(a.snapshots().listen((s) { la = s.docs.map(_ask).toList(); emit(); }, onError: c.addError));
+        subs.add(b.snapshots().listen((s) { lb = s.docs.map(_ask).toList(); emit(); }, onError: c.addError));
+      },
+      onCancel: () { for (final s in subs) { s.cancel(); } },
+    );
+    return c.stream;
+  }
+
+  @override
+  Stream<List<AskPost>> watchAsks() {
+    final col = _db.collection('asks');
+    final uid = _auth.currentUser!.uid;
+    return _merge(
+        col.where('kind', isEqualTo: 'q').where('status', isEqualTo: 'approved'),
+        col.where('kind', isEqualTo: 'q').where('authorId', isEqualTo: uid),
+        true);
+  }
+
+  @override
+  Stream<List<AskPost>> watchAnswers(String askId) {
+    final col = _db.collection('asks');
+    final uid = _auth.currentUser!.uid;
+    return _merge(
+        col.where('parentId', isEqualTo: askId).where('status', isEqualTo: 'approved'),
+        col.where('parentId', isEqualTo: askId).where('authorId', isEqualTo: uid),
+        false);
+  }
+
+  Future<void> _addAskDoc(String kind, String text, String? parentId) {
+    final u = _auth.currentUser!;
+    return _db.collection('asks').add({
+      'kind': kind,
+      'text': text,
+      'authorId': u.uid,
+      'authorName': currentUser!.name,
+      'status': 'pending',
+      if (parentId != null) 'parentId': parentId,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> addAsk(String text) => _addAskDoc('q', text, null);
+  @override
+  Future<void> addAnswer(String askId, String text) => _addAskDoc('a', text, askId);
+
+  @override
+  Stream<List<AskPost>> watchPendingAsks() => _db
+      .collection('asks')
+      .where('status', isEqualTo: 'pending')
+      .snapshots()
+      .map((s) => (s.docs.map(_ask).toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt))));
+
+  @override
+  Future<void> setAskStatus(AskPost p, String status) async {
+    await _db.collection('asks').doc(p.id).update({'status': status, 'reviewedAt': FieldValue.serverTimestamp()});
+    if (status == 'approved' && p.authorId != _auth.currentUser!.uid) {
+      await _notify(p.authorId, {
+        'type': 'approved',
+        'text': p.kind == 'q' ? 'سؤالك اتوافق عليه وبقى ظاهر للناس' : 'ردك اتوافق عليه وبقى ظاهر للناس',
+        'problemId': p.parentId ?? p.id,
+      });
+      if (p.kind == 'a' && p.parentId != null) {
+        final q = await _db.doc('asks/${p.parentId}').get();
+        final qa = q.data()?['authorId'] as String?;
+        if (qa != null && qa != p.authorId && qa != _auth.currentUser!.uid) {
+          await _notify(qa, {'type': 'approved', 'text': 'فيه رد جديد على سؤالك', 'problemId': p.parentId!});
+        }
+      }
+    }
+  }
+
+  @override
+  Future<bool> isAdmin() async {
+    final d = await _db.doc('users/${_auth.currentUser!.uid}').get();
+    return d.exists && d.data()?['role'] == 'admin';
+  }
 
   @override
   Future<Map<String, int>> stats() async {
