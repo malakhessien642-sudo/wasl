@@ -398,6 +398,7 @@ class GuideCard extends StatelessWidget {
             const SizedBox(width: 8),
             Chip2(e.cat, C.blue2),
             const Spacer(),
+            ShareBtn('${e.problem}\n${[for (var i = 0; i < e.steps.length; i++) '${i + 1}. ${e.steps[i]}'].join('\n')}\n(من فريق WASL)'),
             FavStar('g:${e.problem}'),
           ]),
           const SizedBox(height: 10),

@@ -43,6 +43,7 @@ dependencies:
   google_mlkit_translation: ^0.13.0
   speech_to_text: ^7.4.0
   shared_preferences: ^2.5.3
+  share_plus: ^12.0.2
 
 dev_dependencies:
   flutter_test:

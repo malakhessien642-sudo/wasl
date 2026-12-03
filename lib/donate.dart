@@ -80,6 +80,7 @@ class CharityCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+              ShareBtn('${c.name}: ${c.what}\nصفحة التبرع الرسمية: ${c.donateUrl}'),
               FavStar('c:${c.name}'),
             ]),
             const SizedBox(height: 4),

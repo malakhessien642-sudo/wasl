@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 import 'theme.dart';
 import 'quick.dart';
 import 'guide.dart';
@@ -92,4 +93,23 @@ class FavoritesScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+const waslLink = 'https://malakhessien642-sudo.github.io/wasl/';
+
+class ShareBtn extends StatelessWidget {
+  final String text;
+  const ShareBtn(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'شارك',
+        icon: const Icon(Icons.share_outlined, color: C.sub, size: 22),
+        onPressed: () async {
+          try {
+            await Share.share('$text\n\nمن تطبيق WASL (إرشادي، تأكد من الجهة الرسمية): $waslLink');
+          } catch (_) {
+            if (context.mounted) toast(context, 'المشاركة مش متاحة هنا');
+          }
+        },
+      );
 }

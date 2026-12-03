@@ -528,6 +528,7 @@ class QuickCardView extends StatelessWidget {
             Expanded(
                 child: Text(c.title,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+            ShareBtn('${c.title}\n${[for (var i = 0; i < c.steps.length; i++) '${i + 1}. ${c.steps[i]}'].join('\n')}\n${c.acts.map((a) => a.label).join(' · ')}\nالمصدر: ${c.source}'),
             FavStar('q:${c.id}'),
           ]),
           const SizedBox(height: 10),
