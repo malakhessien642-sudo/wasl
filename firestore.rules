@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)); }
+    function myName() { return userDoc(me()).data.name; }
+    // role is only ever set by hand in the console (console bypasses rules).
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(me()))
+        && userDoc(me()).data.get('role', 'user') == 'admin';
+    }
+    function okStr(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function okCategory(c) {
+      return c in ['gov', 'community', 'info', 'resources', 'home', 'jobs', 'health', 'other'];
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (uid == me() || isAdmin());
+      // No role field allowed at all on create; only these keys.
+      allow create: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['name', 'avatarColor', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'createdAt'])
+        && okStr(request.resource.data.name, 2, 40)
+        && request.resource.data.createdAt == request.time
+        && (!('avatarColor' in request.resource.data) || request.resource.data.avatarColor is int);
+      // Only name / avatarColor can change. role, createdAt, anything else: rejected.
+      allow update: if signedIn() && uid == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatarColor'])
+        && okStr(request.resource.data.name, 2, 40)
+        && (!('avatarColor' in request.resource.data) || request.resource.data.avatarColor is int);
+      allow delete: if false;
+
+      match /notifications/{nid} {
+        allow read: if signedIn() && uid == me();
+        // owner may only flip the read flag
+        allow update: if signedIn() && uid == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read is bool;
+        allow delete: if signedIn() && uid == me();
+        // others may notify ONLY the author of the problem (new solution) or the
+        // author of a solution (accepted), with fixed fields, from themselves.
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['type', 'text', 'problemId', 'solutionId', 'fromUid', 'read', 'createdAt'])
+          && request.resource.data.keys().hasAll(['type', 'text', 'problemId', 'fromUid', 'read', 'createdAt'])
+          && request.resource.data.fromUid == me()
+          && request.resource.data.read == false
+          && request.resource.data.createdAt == request.time
+          && okStr(request.resource.data.text, 1, 200)
+          && okStr(request.resource.data.problemId, 1, 64)
+          && (
+            (request.resource.data.type == 'solution'
+              && get(/databases/$(database)/documents/problems/$(request.resource.data.problemId)).data.authorId == uid
+              && !('solutionId' in request.resource.data))
+            ||
+            (request.resource.data.type == 'accepted'
+              && request.resource.data.solutionId is string
+              && get(/databases/$(database)/documents/problems/$(request.resource.data.problemId)).data.authorId == me()
+              && get(/databases/$(database)/documents/problems/$(request.resource.data.problemId)/solutions/$(request.resource.data.solutionId)).data.authorId == uid)
+          );
+      }
+    }
+
+    // ---------- problems ----------
+    match /problems/{pid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['title', 'details', 'category', 'area', 'authorId', 'authorName', 'status', 'createdAt', 'keywords'])
+        && request.resource.data.keys().hasAll(['title', 'category', 'authorId', 'authorName', 'status', 'createdAt', 'keywords'])
+        && request.resource.data.authorId == me()
+        && request.resource.data.authorName == myName()
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && okStr(request.resource.data.title, 3, 120)
+        && (!('details' in request.resource.data) || okStr(request.resource.data.details, 0, 2000))
+        && okCategory(request.resource.data.category)
+        && (!('area' in request.resource.data) || okStr(request.resource.data.area, 0, 60))
+        && request.resource.data.keywords is list
+        && request.resource.data.keywords.size() <= 30;
+      // Author only; cannot change authorId/createdAt/authorName.
+      allow update: if signedIn() && resource.data.authorId == me()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title', 'details', 'category', 'area', 'status', 'keywords', 'acceptedSolutionId', 'updatedAt'])
+        && okStr(request.resource.data.title, 3, 120)
+        && (!('details' in request.resource.data) || okStr(request.resource.data.details, 0, 2000))
+        && okCategory(request.resource.data.category)
+        && (!('area' in request.resource.data) || okStr(request.resource.data.area, 0, 60))
+        && request.resource.data.status in ['open', 'reviewing', 'solved']
+        && request.resource.data.keywords is list
+        && request.resource.data.keywords.size() <= 30;
+      // Author deletes own; admins moderate.
+      allow delete: if signedIn() && (resource.data.authorId == me() || isAdmin());
+
+      match /solutions/{sid} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && exists(/databases/$(database)/documents/problems/$(pid))
+          && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt'])
+          && request.resource.data.authorId == me()
+          && request.resource.data.authorName == myName()
+          && request.resource.data.createdAt == request.time
+          && okStr(request.resource.data.text, 3, 1500);
+        allow update: if false;
+        allow delete: if signedIn() && (resource.data.authorId == me() || isAdmin());
+
+        // "helpful" votes: one doc per user, id == uid
+        match /votes/{voter} {
+          allow read: if signedIn();
+          allow create: if signedIn() && voter == me()
+            && request.resource.data.keys().hasOnly(['createdAt'])
+            && request.resource.data.createdAt == request.time;
+          allow delete: if signedIn() && (voter == me() || isAdmin());
+          allow update: if false;
+        }
+      }
+    }
+
+    // collection-group reads for stats counts (signed-in only)
+    match /{path=**}/solutions/{sid} { allow read: if signedIn(); }
+    match /{path=**}/votes/{vid} { allow read: if signedIn(); }
+
+    // ---------- reports ----------
+    match /reports/{rid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['problemId', 'reporter', 'reason', 'createdAt'])
+        && request.resource.data.reporter == me()
+        && okStr(request.resource.data.problemId, 1, 64)
+        && okStr(request.resource.data.reason, 1, 300)
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
