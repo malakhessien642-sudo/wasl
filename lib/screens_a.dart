@@ -3,6 +3,7 @@ import 'main.dart';
 import 'models.dart';
 import 'quick.dart';
 import 'prices.dart';
+import 'jobs.dart';
 import 'screens_b.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -380,7 +381,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     hintText: 'ابحث عن مشكلة أو خدمة أو معلومة...',
                     prefixIcon: Icon(Icons.search, color: C.sub)),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              const EmergencyStrip(),
+              const SizedBox(height: 14),
               Row(children: [
                 for (final k in tiles) ...[
                   Expanded(child: _tile(k)),
@@ -435,7 +438,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         context,
                         MaterialPageRoute(
                             builder: (_) => e[1] == 'شغل'
-                                ? SolutionsScreen(initialQuery: 'شغل')
+                                ? const JobsScreen()
                                 : QuickScreen(initialQuery: e[1] as String))),
                     child: Row(children: [
                       Icon(e[2] as IconData, color: C.teal),

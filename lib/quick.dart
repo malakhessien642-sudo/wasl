@@ -156,13 +156,16 @@ const quickCards = <QuickCard>[
       'قدّم شكوى لشركتك الأول (خدمة العملاء) وخد رقم الشكوى.',
       'لو متحلتش، قدّم شكوى للجهاز القومي لتنظيم الاتصالات على 155.',
       'للمصرية للاتصالات (WE) رقم 111.',
+      'فودافون: 888 من خط فودافون أو 16888 من أي موبايل. أورنج: 110 من خط أورنج أو 16110 من أي خط أرضي.',
     ],
     [
-      Act(ActKind.call, 'تنظيم الاتصالات 155', '155'),
+      Act(ActKind.call, 'فودافون 888', '888'),
+      Act(ActKind.call, 'أورنج 110', '110'),
       Act(ActKind.call, 'المصرية للاتصالات 111', '111'),
+      Act(ActKind.call, 'تنظيم الاتصالات 155', '155'),
     ],
     _cpa,
-    note: 'أرقام خدمة عملاء فودافون وأورنج واتصالات مش مضافة لأني لسه ما أكدتهاش من مواقعهم الرسمية.',
+    note: 'فودافون من web.vodafone.com.eg/ar/call-us-rd وأورنج من orange.eg/ar/help/short-numbers (مقروءين 03-12-2026). رقم اتصالات مصر مش مضاف لأني ملقيتش صفحة رسمية ليه.',
   ),
   QuickCard(
     'consumer',
@@ -198,14 +201,122 @@ const quickCards = <QuickCard>[
     'مستشفى دكتور تعب مرض اصابه إصابة مريض وجع طوارئ عيادة',
     [
       'لو الحالة خطر اتصل بالإسعاف 123 فورا.',
+      'للاستفسارات: الخط الساخن لوزارة الصحة 15335، والصحة النفسية 16328، والتطعيمات 105.',
       'لو عايز أقرب مستشفى افتح الخريطة.',
     ],
     [
       Act(ActKind.call, 'الإسعاف 123', '123'),
+      Act(ActKind.call, 'خط وزارة الصحة 15335', '15335'),
+      Act(ActKind.call, 'الصحة النفسية 16328', '16328'),
+      Act(ActKind.call, 'التطعيمات 105', '105'),
       Act(ActKind.maps, 'أقرب مستشفى', 'مستشفى'),
     ],
-    'https://kfs.gov.eg/directory',
-    note: 'ده إرشاد عام مش استشارة طبية.',
+    'https://askhealtheg.com/ar/',
+    note: 'أرقام الصحة من منصة اسأل الصحة (وزارة الصحة واليونيسف). الإسعاف 123 من مواقع محافظات. ده إرشاد عام مش استشارة طبية.',
+  ),
+  QuickCard(
+    'child',
+    'طفل محتاج حماية أو مساعدة',
+    Icons.child_care,
+    'طفل اطفال أطفال عنف تحرش تنمر استغلال حماية نجدة الطفل ولد بنت',
+    [
+      'لو الطفل في خطر فوري اتصل بالشرطة 122 أو الإسعاف 123.',
+      'خط نجدة الطفل 16000 تابع للمجلس القومي للطفولة والأمومة.',
+    ],
+    [
+      Act(ActKind.call, 'نجدة الطفل 16000', '16000'),
+      Act(ActKind.call, 'شرطة النجدة 122', '122'),
+    ],
+    'http://www.giza.gov.eg/Boards/Council%20for%20Motherhood/DisProgram.aspx?ID=6',
+    note: 'الرقم مأخوذ من صفحة المجلس على موقع محافظة الجيزة، مش من موقع المجلس نفسه. تأكد من الرقم من الموقع الرسمي.',
+  ),
+  QuickCard(
+    'govjobs',
+    'وظائف حكومية ومسابقات',
+    Icons.work_outline,
+    'وظيفه وظيفة شغل عمل توظيف تعيين مسابقه مسابقة حكومي حكومية وظائف',
+    [
+      'الوظائف والمسابقات الحكومية بتتعلن على بوابة الوظائف الحكومية (الجهاز المركزي للتنظيم والإدارة).',
+      'لوظائف القطاع الخاص استخدم قسم الوظائف في WASL لفتح مواقع البحث.',
+    ],
+    [
+      Act(ActKind.link, 'بوابة الوظائف الحكومية', 'https://jobs.caoa.gov.eg/'),
+      Act(ActKind.link, 'وزارة العمل', 'https://www.manpower.gov.eg/'),
+    ],
+    'https://jobs.caoa.gov.eg/',
+  ),
+  QuickCard(
+    'social',
+    'مشكلة اجتماعية (أسرة / مسنين / ناس بلا مأوى / دار رعاية)',
+    Icons.volunteer_activism_outlined,
+    'اجتماعي اجتماعية تضامن مسن مسنين كبار السن بلا مأوى متشرد شحات دار رعاية ايتام يتيم اسره معاش تكافل كرامه اعاقه',
+    [
+      'للإبلاغ عن شكوى دار رعاية أو حالة طفل أو مسن بلا مأوى: الخط الساخن لوزارة التضامن 16439.',
+      'الوزارة بتستقبل الشكاوى على مدار الساعة. بلّغ بالمكان بالتفصيل.',
+      'خط "أبناء مصر": 19828.',
+    ],
+    [
+      Act(ActKind.call, 'وزارة التضامن 16439', '16439'),
+      Act(ActKind.call, 'خط أبناء مصر 19828', '19828'),
+      Act(ActKind.call, 'الشكاوى الحكومية 16528', '16528'),
+    ],
+    'https://www.moss.gov.eg/ar-eg/Pages/news-details.aspx?nid=3488',
+    note: '16439 و16528 من موقع الوزارة، و19828 من digital.moss.gov.eg/ar/services (مقروءين 03-12-2026). الخدمات والأهلية بتتغير، اسأل الوزارة.',
+  ),
+  QuickCard(
+    'environment',
+    'مشكلة بيئية (تلوث / مخلفات / حرق قمامة)',
+    Icons.eco_outlined,
+    'بيئه بيئة بيئي تلوث دخان حرق قمامه زباله مخلفات صرف مصنع ضوضاء هواء نهر نيل',
+    [
+      'الشكاوى البيئية بتتقدم عن طريق بوابة الشكاوى الحكومية الموحدة shakwa.eg أو الخط الساخن 16528.',
+      'اكتب المكان بالتفصيل واوصف المشكلة، وصوّرها لو ينفع، واحتفظ برقم الشكوى.',
+      'لو فيه خطر على الناس اتصل بالطوارئ.',
+    ],
+    [
+      Act(ActKind.call, 'الشكاوى الحكومية 16528', '16528'),
+      Act(ActKind.link, 'بوابة الشكاوى shakwa.eg', 'https://www.shakwa.eg'),
+      Act(ActKind.link, 'جهاز شؤون البيئة', 'https://www.eeaa.gov.eg/'),
+    ],
+    'https://www.eeaa.gov.eg/Inquiries',
+    note: 'من صفحة الشكاوى في موقع جهاز شؤون البيئة (03-12-2026). مفيش رقم خاص بالبيئة وحدها هنا.',
+  ),
+  QuickCard(
+    'education',
+    'شكوى أو استفسار تعليم (مدرسة / وزارة التربية والتعليم)',
+    Icons.school_outlined,
+    'تعليم مدرسة مدرسه مدرس معلم دروس خصوصية امتحان امتحانات طالب طلاب ولي امر وزارة التربية شكوى فصل منهج',
+    [
+      'لشكاوى أولياء الأمور والطلاب والمعلمين: الخط الساخن لوزارة التربية والتعليم 19126.',
+      'ممكن كمان واتساب الوزارة 01207000082 أو الكول سنتر 01207000081.',
+      'اكتب في الشكوى اسمك ثلاثي ورقمك القومي ورقم تليفونك.',
+    ],
+    [
+      Act(ActKind.call, 'خط التربية والتعليم 19126', '19126'),
+      Act(ActKind.call, 'الكول سنتر 01207000081', '01207000081'),
+      Act(ActKind.link, 'صفحة الشكاوى', 'https://moe.gov.eg/ar/complaints'),
+    ],
+    'https://moe.gov.eg/ar/complaints',
+  ),
+  QuickCard(
+    'students',
+    'طالب: نتيجة / تنسيق / مصادر مذاكرة',
+    Icons.menu_book_outlined,
+    'نتيجه نتيجة ثانوية ثانويه عامة تنسيق جامعه جامعة كلية قبول تسجيل رغبات بنك المعرفة مذاكره مصادر دراسه منحه منح جامعات',
+    [
+      'نتيجة الثانوية العامة: بوابة وزارة التربية والتعليم.',
+      'التنسيق وتسجيل الرغبات: موقع مكتب تنسيق القبول بالجامعات (الموقع الرسمي الوحيد tansik.digital.gov.eg، تليفون 15999). احذر من أي صفحات تانية.',
+      'مصادر دراسة مجانية: بنك المعرفة المصري. وللتعرف على الجامعات في مصر: تطبيق وموقع "ادرس في مصر".',
+    ],
+    [
+      Act(ActKind.link, 'نتيجة الثانوية العامة', 'https://g12.emis.gov.eg/'),
+      Act(ActKind.link, 'التنسيق الإلكتروني', 'https://tansik.digital.gov.eg/TansikResults/'),
+      Act(ActKind.call, 'مكتب التنسيق 15999', '15999'),
+      Act(ActKind.link, 'بنك المعرفة المصري', 'https://study.moe.gov.eg/'),
+      Act(ActKind.link, 'ادرس في مصر', 'https://admission.study-in-egypt.gov.eg/'),
+    ],
+    'https://tansik.digital.gov.eg/TansikResults/',
+    note: 'المواعيد والنتايج والمنح بتتغير: اتأكد من الموقع الرسمي. معنديش مصدر رسمي مؤكد للمنح الدراسية للمصريين فمش مضافة.',
   ),
   QuickCard(
     'bread',
@@ -500,4 +611,65 @@ class _QuickState extends State<QuickScreen> {
       ),
     );
   }
+}
+
+/// Emergency strip shown at the top of Home. Numbers verified 2026-12-03,
+/// sources: moi.gov.eg (122, 180), governorate sites (123), towngas.com.eg (129),
+/// eehc.gov.eg (121), hcww.com.eg (125).
+class EmergencyStrip extends StatelessWidget {
+  const EmergencyStrip({super.key});
+  static const items = [
+    ['شرطة النجدة', '122', Icons.local_police_outlined],
+    ['إسعاف', '123', Icons.medical_services_outlined],
+    ['مطافئ', '180', Icons.local_fire_department_outlined],
+    ['غاز', '129', Icons.gas_meter_outlined],
+    ['كهرباء', '121', Icons.bolt_outlined],
+    ['مياه', '125', Icons.water_drop_outlined],
+  ];
+  @override
+  Widget build(BuildContext context) => Panel(
+        border: C.red.withOpacity(.7),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.emergency, color: C.red, size: 20),
+            const SizedBox(width: 8),
+            const Text('أرقام الطوارئ', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            const Spacer(),
+            GestureDetector(
+              onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const QuickScreen(initialQuery: 'طوارئ'))),
+              child: const Text('التفاصيل', style: TextStyle(color: C.blue2, fontSize: 12)),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 2.3,
+            children: [
+              for (final e in items)
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => runAct(context, Act(ActKind.call, e[0] as String, e[1] as String)),
+                  child: Container(
+                    decoration: BoxDecoration(
+                        color: C.red.withOpacity(.14), borderRadius: BorderRadius.circular(12)),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(e[2] as IconData, size: 16, color: C.red),
+                      const SizedBox(width: 5),
+                      Text('${e[0]} ${e[1]}',
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                    ]),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text('الضغط بيفتح الاتصال على تليفونك. أرقام من مصادر رسمية، تأكد من الرقم من الموقع الرسمي.',
+              style: TextStyle(color: C.sub, fontSize: 11)),
+        ]),
+      );
 }
