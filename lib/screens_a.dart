@@ -4,6 +4,7 @@ import 'models.dart';
 import 'quick.dart';
 import 'prices.dart';
 import 'jobs.dart';
+import 'guide.dart';
 import 'screens_b.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -401,6 +402,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('حل سريع', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                     Text('أرقام طوارئ وخدمات وخرائط ومعلومات لمشاكل شائعة (تأكد من الرقم من الموقع الرسمي)',
+                        style: TextStyle(color: C.sub, fontSize: 12, height: 1.5)),
+                  ])),
+                  Icon(Icons.chevron_left, color: C.sub),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              Panel(
+                border: C.teal.withOpacity(.6),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GuideScreen())),
+                child: const Row(children: [
+                  Icon(Icons.menu_book_outlined, color: C.teal, size: 26),
+                  SizedBox(width: 12),
+                  Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('دليل WASL: مشاكل وحلول', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    Text('مشاكل شائعة (اجتماعي، بيئي، تعليم، شغل، خدمات) وخطوات عملية من فريق WASL',
                         style: TextStyle(color: C.sub, fontSize: 12, height: 1.5)),
                   ])),
                   Icon(Icons.chevron_left, color: C.sub),

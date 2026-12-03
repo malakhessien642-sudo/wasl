@@ -5,6 +5,7 @@ import 'models.dart';
 import 'quick.dart';
 import 'prices.dart';
 import 'jobs.dart';
+import 'guide.dart';
 import 'screens_a.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -40,6 +41,7 @@ class MoreScreen extends StatelessWidget {
     return ListView(padding: const EdgeInsets.all(18), children: [
       const Center(child: Text('المزيد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
       const SizedBox(height: 16),
+      item(Icons.menu_book_outlined, 'دليل WASL: مشاكل وحلول', () => const GuideScreen()),
       item(Icons.flash_on, 'حل سريع', () => const QuickScreen()),
       item(Icons.sell_outlined, 'الأسعار', () => const PricesScreen()),
       item(Icons.work_outline, 'وظائف', () => const JobsScreen()),
@@ -108,6 +110,17 @@ class _SolutionsState extends State<SolutionsScreen> {
               const SizedBox(height: 12),
               if (q.isNotEmpty) ...[
                 for (final m in matchQuick(q, max: 2)) QuickCardView(m.card),
+              ],
+              if (q.isEmpty) ...[
+                const Text('من فريق WASL: مشاكل وحلول شائعة',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                const Text('دليل إرشادي عام، مش منشورات مستخدمين.', style: TextStyle(color: C.sub, fontSize: 12)),
+                const SizedBox(height: 8),
+                for (final e in guideEntries.take(4)) GuideCard(e),
+                OutlineBtn('كل الدليل', onTap: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => const GuideScreen()))),
+                const SizedBox(height: 12),
               ],
               if (list.isEmpty)
                 Empty(Icons.lightbulb_outline,
