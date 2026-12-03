@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'main.dart';
 import 'models.dart';
@@ -757,7 +758,7 @@ class _ProblemDetailState extends State<ProblemDetailScreen> {
                       }
                       final l = snap.data!;
                       if (l.isEmpty) return const Empty(Icons.lightbulb_outline, 'لسه مفيش حلول. كوني أول واحدة تساعد!');
-                      return Column(children: [for (final s in l) _SolutionCard(p: p, s: s)]);
+                      return _RankedSolutions(p: p, list: l);
                     },
                   ),
                   if (sug.isNotEmpty) ...[
@@ -870,7 +871,7 @@ class _ProblemDetailState extends State<ProblemDetailScreen> {
 class _SolutionCard extends StatefulWidget {
   final Problem p;
   final Solution s;
-  const _SolutionCard({required this.p, required this.s});
+  const _SolutionCard({super.key, required this.p, required this.s});
   @override
   State<_SolutionCard> createState() => _SolutionCardState();
 }
@@ -878,6 +879,8 @@ class _SolutionCard extends StatefulWidget {
 class _SolutionCardState extends State<_SolutionCard> {
   late final Stream<int> votes = app.b.watchVotes(widget.p.id, widget.s.id);
   late final Stream<bool> myVote = app.b.watchMyVote(widget.p.id, widget.s.id);
+  late final Stream<bool> myDown = app.b.watchMyDown(widget.p.id, widget.s.id);
+  late final Stream<int> downs = app.b.watchDowns(widget.p.id, widget.s.id);
   @override
   Widget build(BuildContext context) {
     final p = widget.p;
@@ -914,12 +917,36 @@ class _SolutionCardState extends State<_SolutionCard> {
                         : () async {
                             try {
                               await app.b.toggleVote(p.id, s.id, !my);
+                              if (!my) await app.b.toggleDown(p.id, s.id, false);
                             } catch (e) {
                               if (c.mounted) toast(c, authErrorAr(e));
                             }
                           },
                     icon: Icon(my ? Icons.thumb_up : Icons.thumb_up_outlined, size: 18, color: my ? C.blue2 : C.sub),
                     label: Text('مفيد (${vs.data ?? 0})', style: TextStyle(color: my ? C.blue2 : C.sub)),
+                  );
+                },
+              ),
+            ),
+            StreamBuilder<int>(
+              stream: downs,
+              builder: (c, ds) => StreamBuilder<bool>(
+                stream: myDown,
+                builder: (c, ms) {
+                  final my = ms.data ?? false;
+                  return TextButton.icon(
+                    onPressed: mine
+                        ? null
+                        : () async {
+                            try {
+                              await app.b.toggleDown(p.id, s.id, !my);
+                              if (!my) await app.b.toggleVote(p.id, s.id, false);
+                            } catch (e) {
+                              if (c.mounted) toast(c, authErrorAr(e));
+                            }
+                          },
+                    icon: Icon(my ? Icons.thumb_down : Icons.thumb_down_outlined, size: 18, color: my ? C.amber : C.sub),
+                    label: Text('مش مفيد (${ds.data ?? 0})', style: TextStyle(color: my ? C.amber : C.sub)),
                   );
                 },
               ),
@@ -943,5 +970,73 @@ class _SolutionCardState extends State<_SolutionCard> {
         ]),
       ),
     );
+  }
+}
+
+/// Solutions sorted best-first: score = helpful - not helpful (accepted first).
+class _RankedSolutions extends StatefulWidget {
+  final Problem p;
+  final List<Solution> list;
+  const _RankedSolutions({required this.p, required this.list});
+  @override
+  State<_RankedSolutions> createState() => _RankedState();
+}
+
+class _RankedState extends State<_RankedSolutions> {
+  final Map<String, int> _up = {}, _down = {};
+  final Map<String, StreamSubscription> _subs = {};
+
+  void _sync() {
+    final ids = widget.list.map((s) => s.id).toSet();
+    for (final id in ids) {
+      if (_subs.containsKey(id)) continue;
+      _subs[id] = app.b.watchVotes(widget.p.id, id).listen((n) {
+        if (mounted) setState(() => _up[id] = n);
+      });
+      _subs['d$id'] = app.b.watchDowns(widget.p.id, id).listen((n) {
+        if (mounted) setState(() => _down[id] = n);
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _RankedSolutions old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    for (final s in _subs.values) {
+      s.cancel();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    int score(Solution s) => (_up[s.id] ?? 0) - (_down[s.id] ?? 0);
+    final l = [...widget.list];
+    l.sort((a, b) {
+      final acc = (widget.p.acceptedSolutionId == b.id ? 1 : 0) - (widget.p.acceptedSolutionId == a.id ? 1 : 0);
+      if (acc != 0) return acc;
+      final sc = score(b).compareTo(score(a));
+      return sc != 0 ? sc : a.createdAt.compareTo(b.createdAt);
+    });
+    return Column(children: [
+      if (l.length > 1)
+        const Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+                padding: EdgeInsets.only(bottom: 6),
+                child: Text('مرتبة من الأفضل حسب تقييم الناس', style: TextStyle(color: C.sub, fontSize: 11)))),
+      for (final s in l) _SolutionCard(key: ValueKey(s.id), p: widget.p, s: s),
+    ]);
   }
 }

@@ -231,6 +231,27 @@ class FirebaseBackend implements Backend {
   }
 
   @override
+  Stream<int> watchDowns(String pid, String sid) => _db
+      .collection('problems/$pid/solutions/$sid/unhelpful')
+      .snapshots()
+      .map((s) => s.size);
+
+  @override
+  Stream<bool> watchMyDown(String pid, String sid) => _db
+      .doc('problems/$pid/solutions/$sid/unhelpful/${_auth.currentUser!.uid}')
+      .snapshots()
+      .map((d) => d.exists);
+
+  @override
+  Future<void> toggleDown(String pid, String sid, bool on) {
+    final ref = _db
+        .doc('problems/$pid/solutions/$sid/unhelpful/${_auth.currentUser!.uid}');
+    return on
+        ? ref.set({'createdAt': FieldValue.serverTimestamp()})
+        : ref.delete();
+  }
+
+  @override
   Stream<List<Notif>> watchNotifs() => _db
       .collection('users/${_auth.currentUser!.uid}/notifications')
       .orderBy('createdAt', descending: true)

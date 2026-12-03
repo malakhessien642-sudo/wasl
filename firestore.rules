@@ -106,6 +106,16 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if signedIn() && (resource.data.authorId == me() || isAdmin());
 
+        // "not helpful" ratings: same shape as votes
+        match /unhelpful/{voter} {
+          allow read: if signedIn();
+          allow create: if signedIn() && voter == me()
+            && request.resource.data.keys().hasOnly(['createdAt'])
+            && request.resource.data.createdAt == request.time;
+          allow delete: if signedIn() && (voter == me() || isAdmin());
+          allow update: if false;
+        }
+
         // "helpful" votes: one doc per user, id == uid
         match /votes/{voter} {
           allow read: if signedIn();

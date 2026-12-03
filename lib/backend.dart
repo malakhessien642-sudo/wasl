@@ -31,6 +31,9 @@ abstract class Backend {
   Stream<int> watchVotes(String pid, String sid);
   Stream<bool> watchMyVote(String pid, String sid);
   Future<void> toggleVote(String pid, String sid, bool on);
+  Stream<int> watchDowns(String pid, String sid);
+  Stream<bool> watchMyDown(String pid, String sid);
+  Future<void> toggleDown(String pid, String sid, bool on);
 
   Stream<List<Notif>> watchNotifs();
   Future<void> markRead(Notif n);
@@ -49,6 +52,7 @@ class LocalBackend implements Backend {
   final List<Problem> _problems = [];
   final Map<String, List<Solution>> _sols = {};
   final Map<String, Set<String>> _votes = {};
+  final Map<String, Set<String>> _downs = {};
   final List<Notif> _notifs = [];
   var _n = 100;
 
@@ -240,6 +244,19 @@ class LocalBackend implements Backend {
   @override
   Future<void> toggleVote(String pid, String sid, bool on) async {
     final s = (_votes['$pid/$sid'] ??= {});
+    on ? s.add('me') : s.remove('me');
+    _bump();
+  }
+
+  @override
+  Stream<int> watchDowns(String pid, String sid) =>
+      _derive(() => (_downs['$pid/$sid'] ?? {}).length);
+  @override
+  Stream<bool> watchMyDown(String pid, String sid) =>
+      _derive(() => (_downs['$pid/$sid'] ?? {}).contains('me'));
+  @override
+  Future<void> toggleDown(String pid, String sid, bool on) async {
+    final s = (_downs['$pid/$sid'] ??= {});
     on ? s.add('me') : s.remove('me');
     _bump();
   }

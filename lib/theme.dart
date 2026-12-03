@@ -2,19 +2,19 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class C {
-  static const bg = Color(0xFF050E27);
-  static const bg2 = Color(0xFF0A1A44);
-  static const card = Color(0xFF0D2150);
-  static const card2 = Color(0xFF102A63);
-  static const line = Color(0xFF1F3C80);
-  static const blue = Color(0xFF1E7BFF);
-  static const blue2 = Color(0xFF3FA2FF);
+  static const bg = Color(0xFF03171A);
+  static const bg2 = Color(0xFF062A2F);
+  static const card = Color(0xFF0A3A41);
+  static const card2 = Color(0xFF0F4D56);
+  static const line = Color(0xFF1B7C86);
+  static const blue = Color(0xFF06B6D4);
+  static const blue2 = Color(0xFF22D3EE);
   static const teal = Color(0xFF2DD4BF);
   static const green = Color(0xFF34D399);
   static const amber = Color(0xFFF5C26B);
   static const red = Color(0xFFFF6B6B);
-  static const text = Color(0xFFEAF1FF);
-  static const sub = Color(0xFF9DB2DE);
+  static const text = Color(0xFFE8FBFD);
+  static const sub = Color(0xFF9CD3DA);
 }
 
 ThemeData buildTheme() {
