@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'favs.dart';
 import 'theme.dart';
 import 'quick.dart';
 import 'util.dart';
@@ -397,6 +398,8 @@ class GuideCard extends StatelessWidget {
             Chip2('دليل WASL', C.teal),
             const SizedBox(width: 8),
             Chip2(e.cat, C.blue2),
+            const Spacer(),
+            FavStar('g:${e.problem}'),
           ]),
           const SizedBox(height: 10),
           Text(e.problem, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, height: 1.5)),

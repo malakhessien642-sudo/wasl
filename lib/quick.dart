@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'favs.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -526,6 +527,7 @@ class QuickCardView extends StatelessWidget {
             Expanded(
                 child: Text(c.title,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+            FavStar('q:${c.id}'),
           ]),
           const SizedBox(height: 10),
           for (var i = 0; i < c.steps.length; i++)

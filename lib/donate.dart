@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'theme.dart';
+import 'favs.dart';
 
 /// Official donation channels. Each URL/number was read from the
 /// organisation's own site on [donateVerified]. WASL processes no payments.
@@ -44,11 +45,6 @@ const donateWarning =
 class DonateScreen extends StatelessWidget {
   const DonateScreen({super.key});
 
-  Future<void> _open(BuildContext c, Uri u) async {
-    final ok = await launchUrl(u, mode: LaunchMode.externalApplication);
-    if (!ok && c.mounted) toast(c, 'مقدرتش أفتح اللينك');
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('موارد وتبرعات')),
@@ -59,44 +55,59 @@ class DonateScreen extends StatelessWidget {
               const SizedBox(height: 6),
               const Text(donateWarning, style: TextStyle(color: C.sub, fontSize: 12, height: 1.6)),
               const SizedBox(height: 12),
-              for (final c in charities)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Panel(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                      const SizedBox(height: 4),
-                      Text(c.what, style: const TextStyle(color: C.sub, fontSize: 13)),
-                      const SizedBox(height: 10),
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        FilledButton.icon(
-                            onPressed: () => _open(context, Uri.parse(c.donateUrl)),
-                            icon: const Icon(Icons.favorite, size: 16),
-                            label: const Text('صفحة التبرع')),
-                        OutlinedButton.icon(
-                            onPressed: () => _open(context, Uri.parse(c.site)),
-                            icon: const Icon(Icons.open_in_new, size: 16),
-                            label: const Text('الموقع الرسمي')),
-                        if (c.phone != null)
-                          OutlinedButton.icon(
-                              onPressed: () => _open(context, Uri.parse('tel:${c.phone}')),
-                              icon: const Icon(Icons.phone, size: 16),
-                              label: Text(c.phone!)),
-                      ]),
-                      if (c.note != null) ...[
-                        const SizedBox(height: 6),
-                        Text(c.note!, style: const TextStyle(color: C.sub, fontSize: 12)),
-                      ],
-                      const SizedBox(height: 6),
-                      Text('المصدر: ${c.source} · آخر تحقق: 03-12-2026 · تأكد من الرقم من الموقع الرسمي',
-                          style: const TextStyle(color: C.blue2, fontSize: 11, height: 1.5)),
-                    ]),
-                  ),
-                ),
+              for (final c in charities) CharityCard(c),
               const Text('مفيش جهات مدارس أو دور أيتام تانية هنا لأني لسه ما أكدتهاش من مصدر رسمي. هنضيف أي جهة بعد التحقق منها.',
                   style: TextStyle(color: C.sub, fontSize: 12)),
             ]),
           ),
+        ),
+      );
+}
+
+class CharityCard extends StatelessWidget {
+  final Charity c;
+  const CharityCard(this.c, {super.key});
+
+  Future<void> _open(BuildContext ctx, Uri u) async {
+    final ok = await launchUrl(u, mode: LaunchMode.externalApplication);
+    if (!ok && ctx.mounted) toast(ctx, 'مقدرتش أفتح اللينك');
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+              FavStar('c:${c.name}'),
+            ]),
+            const SizedBox(height: 4),
+            Text(c.what, style: const TextStyle(color: C.sub, fontSize: 13)),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              FilledButton.icon(
+                  onPressed: () => _open(context, Uri.parse(c.donateUrl)),
+                  icon: const Icon(Icons.favorite, size: 16),
+                  label: const Text('صفحة التبرع')),
+              OutlinedButton.icon(
+                  onPressed: () => _open(context, Uri.parse(c.site)),
+                  icon: const Icon(Icons.open_in_new, size: 16),
+                  label: const Text('الموقع الرسمي')),
+              if (c.phone != null)
+                OutlinedButton.icon(
+                    onPressed: () => _open(context, Uri.parse('tel:${c.phone}')),
+                    icon: const Icon(Icons.phone, size: 16),
+                    label: Text(c.phone!)),
+            ]),
+            if (c.note != null) ...[
+              const SizedBox(height: 6),
+              Text(c.note!, style: const TextStyle(color: C.sub, fontSize: 12)),
+            ],
+            const SizedBox(height: 6),
+            Text('المصدر: ${c.source} · آخر تحقق: 03-12-2026 · تأكد من الرقم من الموقع الرسمي',
+                style: const TextStyle(color: C.blue2, fontSize: 11, height: 1.5)),
+          ]),
         ),
       );
 }

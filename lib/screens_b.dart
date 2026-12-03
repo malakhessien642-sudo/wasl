@@ -7,6 +7,7 @@ import 'prices.dart';
 import 'jobs.dart';
 import 'guide.dart';
 import 'donate.dart';
+import 'favs.dart';
 import 'translate.dart';
 import 'screens_a.dart';
 import 'theme.dart';
@@ -43,6 +44,7 @@ class MoreScreen extends StatelessWidget {
     return ListView(padding: const EdgeInsets.all(18), children: [
       const Center(child: Text('المزيد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
       const SizedBox(height: 16),
+      item(Icons.bookmark_border, 'المحفوظات', () => const FavoritesScreen()),
       item(Icons.menu_book_outlined, 'دليل WASL: مشاكل وحلول', () => const GuideScreen()),
       item(Icons.flash_on, 'حل سريع', () => const QuickScreen()),
       item(Icons.sell_outlined, 'الأسعار', () => const PricesScreen()),
