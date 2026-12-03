@@ -30,12 +30,16 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release key comes from CI secrets only (env vars). Never commit a keystore.
+    val ksPath = System.getenv("WASL_KEYSTORE_PATH")
     signingConfigs {
-        create("wasl") {
-            storeFile = file("wasl.keystore")
-            storePassword = "waslapp123"
-            keyAlias = "wasl"
-            keyPassword = "waslapp123"
+        if (ksPath != null) {
+            create("wasl") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("WASL_KEYSTORE_PASSWORD")
+                keyAlias = "wasl"
+                keyPassword = System.getenv("WASL_KEYSTORE_PASSWORD")
+            }
         }
     }
 
@@ -43,7 +47,7 @@ android {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("wasl")
+            signingConfig = if (ksPath != null) signingConfigs.getByName("wasl") else signingConfigs.getByName("debug")
         }
     }
 }

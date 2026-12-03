@@ -49,11 +49,18 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Build signed APK
+        env:
+          WASL_KEYSTORE_B64: ${{ secrets.WASL_KEYSTORE_B64 }}
+          WASL_KEYSTORE_PASSWORD: ${{ secrets.WASL_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$WASL_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/wasl.jks"
+          export WASL_KEYSTORE_PATH="$RUNNER_TEMP/wasl.jks"
+          flutter build apk --release
       - name: Publish APK to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk wasl.apk
           gh release delete apk-latest --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
-          gh release create apk-latest wasl.apk --repo "$GITHUB_REPOSITORY" --title "WASL APK" --notes "Latest Android build (debug-signed, install manually)." --target "$GITHUB_SHA"
+          gh release create apk-latest wasl.apk --repo "$GITHUB_REPOSITORY" --title "WASL APK" --notes "Latest Android build (install manually; uninstall any older WASL first)." --target "$GITHUB_SHA"
