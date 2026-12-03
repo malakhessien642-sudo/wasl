@@ -88,7 +88,7 @@ class WaslApp extends StatelessWidget {
   const WaslApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'وصلة WASL',
+        title: 'WASL',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('ar'),

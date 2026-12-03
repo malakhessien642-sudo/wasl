@@ -8,6 +8,7 @@ abstract class Backend {
   Stream<AppUser?> authState();
   Future<void> signUp(String name, String email, String pass);
   Future<void> signIn(String email, String pass);
+  Future<void> signInGoogle();
   Future<void> signOut();
   Future<void> resetPassword(String email);
   Future<void> updateName(String name);
@@ -122,6 +123,12 @@ class LocalBackend implements Backend {
   @override
   Future<void> signIn(String email, String pass) async {
     _user = AppUser('me', email.split('@').first, email);
+    _auth.add(_user);
+  }
+
+  @override
+  Future<void> signInGoogle() async {
+    _user = AppUser('me', 'مستخدم جوجل', 'demo@gmail.com');
     _auth.add(_user);
   }
 

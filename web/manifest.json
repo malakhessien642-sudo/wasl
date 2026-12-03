@@ -1,11 +1,11 @@
 {
-    "name": "wasl",
-    "short_name": "wasl",
+    "name": "WASL",
+    "short_name": "WASL",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0A1B3F",
+    "theme_color": "#0A1B3F",
+    "description": "WASL - كل مشكلة وراها وصلة",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

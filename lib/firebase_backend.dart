@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -43,6 +44,16 @@ class FirebaseBackend implements Backend {
   @override
   Future<void> signIn(String email, String pass) async {
     final c = await _auth.signInWithEmailAndPassword(email: email, password: pass);
+    final n = (c.user?.displayName ?? '').isEmpty ? 'مستخدم' : c.user!.displayName!;
+    try {
+      await _ensureUserDoc(n);
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> signInGoogle() async {
+    final p = GoogleAuthProvider();
+    final c = kIsWeb ? await _auth.signInWithPopup(p) : await _auth.signInWithProvider(p);
     final n = (c.user?.displayName ?? '').isEmpty ? 'مستخدم' : c.user!.displayName!;
     try {
       await _ensureUserDoc(n);

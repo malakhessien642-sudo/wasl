@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'main.dart';
 import 'models.dart';
+import 'quick.dart';
 import 'screens_b.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -153,6 +154,21 @@ class _AuthScreenState extends State<AuthScreen> {
     if (mounted) setState(() => busy = false);
   }
 
+  Future<void> google() async {
+    setState(() => busy = true);
+    try {
+      await app.b.signInGoogle();
+    } catch (err) {
+      final s = err.toString();
+      if (mounted && !s.contains('cancel') && !s.contains('closed-by-user')) {
+        toast(context, s.contains('operation-not-allowed')
+            ? 'الدخول بـ Google لسه متفعلش'
+            : authErrorAr(err));
+      }
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
   Future<void> forgot() async {
     final e = email.text.trim();
     if (!e.contains('@')) return toast(context, 'اكتب بريدك الأول وبعدين اضغط نسيت كلمة المرور');
@@ -235,18 +251,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       Expanded(child: Divider(color: C.line)),
                     ]),
                     const SizedBox(height: 14),
-                    Row(children: [
-                      Expanded(
-                          child: OutlineBtn('Apple',
-                              leading: const Icon(Icons.apple),
-                              onTap: () => toast(context, 'الدخول بـ Apple قريبا')))
-                      ,
-                      const SizedBox(width: 12),
-                      Expanded(
-                          child: OutlineBtn('Google',
-                              leading: const Icon(Icons.g_mobiledata, size: 30),
-                              onTap: () => toast(context, 'الدخول بـ Google قريبا'))),
-                    ]),
+                    OutlineBtn('الدخول بحساب Google',
+                        leading: const Icon(Icons.g_mobiledata, size: 30),
+                        onTap: busy ? null : google),
                     const SizedBox(height: 14),
                     OutlineBtn(signup ? 'عندي حساب بالفعل' : 'إنشاء حساب جديد',
                         onTap: () => setState(() => signup = !signup)),
@@ -372,6 +379,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (k != tiles.last) const SizedBox(width: 8),
                 ]
               ]),
+              const SizedBox(height: 14),
+              Panel(
+                border: C.amber.withOpacity(.6),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuickScreen())),
+                child: const Row(children: [
+                  Icon(Icons.flash_on, color: C.amber, size: 28),
+                  SizedBox(width: 12),
+                  Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('حل سريع', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    Text('أرقام طوارئ وخدمات وخرائط ومعلومات لمشاكل شائعة (تأكد من الرقم من الموقع الرسمي)',
+                        style: TextStyle(color: C.sub, fontSize: 12, height: 1.5)),
+                  ])),
+                  Icon(Icons.chevron_left, color: C.sub),
+                ]),
+              ),
               const SizedBox(height: 18),
               Row(children: [
                 Expanded(
@@ -467,6 +490,7 @@ class _AddScreenState extends State<AddScreen> {
         builder: (context, _) {
           final sug = suggest(app.problems, '${title.text} ${details.text}',
               category: category, max: 3);
+          final qm = matchQuick('${title.text} ${details.text}', max: 2);
           return ListView(padding: const EdgeInsets.fromLTRB(18, 16, 18, 24), children: [
             const Center(
                 child: Text('إضافة مشكلة',
@@ -532,6 +556,15 @@ class _AddScreenState extends State<AddScreen> {
                 Expanded(child: Text('إضافة صورة (قريبا)', style: TextStyle(color: C.sub))),
               ]),
             ),
+            if (qm.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              const Text('حل سريع ممكن يفيدك دلوقتي', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              const Text('إرشادات استرشادية من مصادر رسمية، مش كل المشاكل مغطاة.',
+                  style: TextStyle(color: C.sub, fontSize: 12)),
+              const SizedBox(height: 8),
+              for (final m in qm) QuickCardView(m.card),
+            ],
             if (sug.isNotEmpty) ...[
               const SizedBox(height: 18),
               const Text('ممكن يفيدك: مشكلات اتحلت قبل كده',
@@ -635,6 +668,7 @@ class _ProblemDetailState extends State<ProblemDetailScreen> {
                           icon: const Icon(Icons.flag_outlined, size: 18, color: C.sub),
                           label: const Text('إبلاغ عن المنشور', style: TextStyle(color: C.sub))),
                     ),
+                  ..._quickFor(p),
                   const SizedBox(height: 14),
                   const Text('الحلول والردود',
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
@@ -687,6 +721,19 @@ class _ProblemDetailState extends State<ProblemDetailScreen> {
           );
         },
       );
+
+  List<Widget> _quickFor(Problem p) {
+    final m = matchQuick('${p.title} ${p.details}', max: 2);
+    if (m.isEmpty) return [];
+    return [
+      const SizedBox(height: 14),
+      const Text('حل سريع', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      const Text('إرشادات استرشادية من مصادر رسمية.', style: TextStyle(color: C.sub, fontSize: 12)),
+      const SizedBox(height: 8),
+      for (final x in m) QuickCardView(x.card),
+    ];
+  }
 
   Future<void> _send(Problem p) async {
     final t = text.text.trim();

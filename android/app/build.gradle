@@ -30,11 +30,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("wasl") {
+            storeFile = file("wasl.keystore")
+            storePassword = "waslapp123"
+            keyAlias = "wasl"
+            keyPassword = "waslapp123"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.debug
+            signingConfig = signingConfigs.getByName("wasl")
         }
     }
 }
