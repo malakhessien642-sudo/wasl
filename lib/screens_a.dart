@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'main.dart';
 import 'models.dart';
 import 'quick.dart';
+import 'prices.dart';
 import 'screens_b.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -391,6 +392,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text('حل سريع', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                     Text('أرقام طوارئ وخدمات وخرائط ومعلومات لمشاكل شائعة (تأكد من الرقم من الموقع الرسمي)',
                         style: TextStyle(color: C.sub, fontSize: 12, height: 1.5)),
+                  ])),
+                  Icon(Icons.chevron_left, color: C.sub),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              Panel(
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PricesScreen())),
+                child: const Row(children: [
+                  Icon(Icons.sell_outlined, color: C.blue2, size: 26),
+                  SizedBox(width: 12),
+                  Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('الأسعار', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    Text('دوّر على سعر أي منتج في متاجر مصر', style: TextStyle(color: C.sub, fontSize: 12)),
                   ])),
                   Icon(Icons.chevron_left, color: C.sub),
                 ]),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'main.dart';
 import 'models.dart';
 import 'quick.dart';
+import 'prices.dart';
 import 'screens_a.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -39,6 +40,7 @@ class MoreScreen extends StatelessWidget {
       const Center(child: Text('المزيد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
       const SizedBox(height: 16),
       item(Icons.flash_on, 'حل سريع', () => const QuickScreen()),
+      item(Icons.sell_outlined, 'الأسعار', () => const PricesScreen()),
       item(Icons.lightbulb_outline, 'الحلول المقترحة', () => const SolutionsScreen()),
       item(Icons.timeline, 'متابعة مشكلاتي', () => const TrackScreen()),
       item(Icons.map_outlined, 'المشكلات في منطقتك', () => const MapScreen()),
