@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'favs.dart';
+import 'voice.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -592,12 +593,10 @@ class _QuickState extends State<QuickScreen> {
       body: Bg(
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 24), children: [
-            TextField(
+            VoiceSearchField(
                 controller: ctl,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                    hintText: 'اكتب مشكلتك: كهرباء، ضاعت بطاقتي، تايه...',
-                    prefixIcon: Icon(Icons.search, color: C.sub))),
+                hint: 'اكتب مشكلتك: كهرباء، ضاعت بطاقتي، تايه...'),
             const SizedBox(height: 8),
             const Chip2('إرشادات استرشادية', C.amber),
             const SizedBox(height: 6),

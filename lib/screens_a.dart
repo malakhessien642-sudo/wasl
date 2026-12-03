@@ -7,6 +7,7 @@ import 'prices.dart';
 import 'jobs.dart';
 import 'guide.dart';
 import 'donate.dart';
+import 'voice.dart';
 import 'screens_b.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -378,11 +379,9 @@ class _HomeScreenState extends State<HomeScreen> {
               const Text('كيف يمكننا مساعدتك اليوم؟',
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
               const SizedBox(height: 14),
-              TextField(
+              VoiceSearchField(
                 onChanged: (v) => setState(() => q = v),
-                decoration: const InputDecoration(
-                    hintText: 'ابحث عن مشكلة أو خدمة أو معلومة...',
-                    prefixIcon: Icon(Icons.search, color: C.sub)),
+                hint: 'ابحث عن مشكلة أو خدمة أو معلومة...',
               ),
               const SizedBox(height: 14),
               const EmergencyStrip(),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'voice.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'backend.dart';
 import 'firebase_backend.dart';
@@ -80,6 +81,7 @@ Future<void> main() async {
     b = LocalBackend();
     demoMode = true;
   }
+  TextPrefs.i.load();
   app = AppState(b);
   runApp(const WaslApp());
 }
@@ -98,6 +100,13 @@ class WaslApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        builder: (context, child) => ListenableBuilder(
+          listenable: TextPrefs.i,
+          builder: (_, __) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(TextPrefs.i.scale)),
+            child: child!,
+          ),
+        ),
         home: const Root(),
       );
 }

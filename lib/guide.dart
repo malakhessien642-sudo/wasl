@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'favs.dart';
+import 'voice.dart';
 import 'theme.dart';
 import 'quick.dart';
 import 'util.dart';
@@ -352,10 +353,8 @@ class _GuideState extends State<GuideScreen> {
             const SizedBox(height: 6),
             const Text(guideLabel, style: TextStyle(color: C.sub, fontSize: 12, height: 1.6)),
             const SizedBox(height: 12),
-            TextField(
-                onChanged: (v) => setState(() => q = v),
-                decoration: const InputDecoration(
-                    hintText: 'ابحث في المشاكل والحلول...', prefixIcon: Icon(Icons.search, color: C.sub))),
+            VoiceSearchField(
+                onChanged: (v) => setState(() => q = v), hint: 'ابحث في المشاكل والحلول...'),
             const SizedBox(height: 12),
             SizedBox(
               height: 44,
