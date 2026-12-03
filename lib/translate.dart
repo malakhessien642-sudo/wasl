@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
@@ -36,7 +37,7 @@ class _TS extends State<TranslateScreen> {
   final ctl = TextEditingController();
   String out = '';
   String status = '';
-  bool busy = false, listening = false;
+  bool busy = false, listening = false, failed = false;
   final stt = SpeechToText();
 
   bool get supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -44,21 +45,26 @@ class _TS extends State<TranslateScreen> {
   Future<void> _go() async {
     final t = ctl.text.trim();
     if (t.isEmpty) return;
-    setState(() { busy = true; status = 'بجهز الترجمة... أول مرة لكل لغة بينزل ملف صغير (محتاج إنترنت)'; out = ''; });
+    setState(() { busy = true; failed = false; status = 'بجهز الترجمة... أول مرة لكل لغة بينزل ملف صغير (محتاج إنترنت، وبينزل على الواي فاي أو الداتا)'; out = ''; });
     OnDeviceTranslator? tr;
     try {
       final mm = OnDeviceTranslatorModelManager();
       for (final l in [from.ml, TranslateLanguage.arabic]) {
         if (!await mm.isModelDownloaded(l.bcpCode)) {
-          final ok = await mm.downloadModel(l.bcpCode);
+          // isWifiRequired defaults to true in the plugin, which stalls forever on mobile data.
+          final ok = await mm
+              .downloadModel(l.bcpCode, isWifiRequired: false)
+              .timeout(const Duration(seconds: 90));
           if (!ok) throw 'download';
         }
       }
       tr = OnDeviceTranslator(sourceLanguage: from.ml, targetLanguage: TranslateLanguage.arabic);
       final r = await tr.translateText(t);
       setState(() { out = r; status = ''; });
+    } on TimeoutException {
+      setState(() { failed = true; status = 'تحميل اللغة أخد وقت طويل. اتأكد من الإنترنت واضغط "جرب تاني".'; });
     } catch (e) {
-      setState(() => status = 'الترجمة فشلت. اتأكد من الإنترنت لتحميل اللغة أول مرة وجرب تاني.');
+      setState(() { failed = true; status = 'الترجمة فشلت. اتأكد من الإنترنت لتحميل اللغة أول مرة (واي فاي أو داتا) واضغط "جرب تاني".'; });
     } finally {
       await tr?.close();
       if (mounted) setState(() => busy = false);
@@ -126,6 +132,7 @@ class _TS extends State<TranslateScreen> {
                       label: Text(listening ? 'وقف' : 'اتكلم')),
                 ]),
                 if (status.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(status, style: const TextStyle(color: C.sub, fontSize: 12))),
+                if (failed && !busy) Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: _go, icon: const Icon(Icons.refresh), label: const Text('جرب تاني')))),
                 if (busy) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
                 if (out.isNotEmpty) Padding(
                   padding: const EdgeInsets.only(top: 14),
