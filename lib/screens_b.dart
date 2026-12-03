@@ -90,6 +90,23 @@ class _SolutionsState extends State<SolutionsScreen> {
               const Text('الحلول هنا من منشورات أعضاء المجتمع، مش نصيحة رسمية.',
                   style: TextStyle(color: C.sub, fontSize: 12)),
               const SizedBox(height: 12),
+              Panel(
+                border: C.teal.withOpacity(.6),
+                onTap: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => QuickScreen(initialQuery: q))),
+                child: const Row(children: [
+                  Chip2('حل موثوق', C.green),
+                  SizedBox(width: 10),
+                  Expanded(
+                      child: Text('حلول من مصادر رسمية: أرقام وروابط وخطوات',
+                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+                  Icon(Icons.arrow_forward, color: C.blue2, size: 18),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              if (q.isNotEmpty) ...[
+                for (final m in matchQuick(q, max: 2)) QuickCardView(m.card),
+              ],
               if (list.isEmpty)
                 Empty(Icons.lightbulb_outline,
                     q.isEmpty ? 'لسه مفيش مشكلات اتحلت. أول ما حد يقبل حل هيظهر هنا.' : 'مفيش حلول مطابقة للبحث ده لسه.'),
@@ -426,7 +443,7 @@ class _StatsState extends State<StatsScreen> {
                   card(Icons.check_circle_outline, 'مشكلة تم حلها', m['solved'] ?? 0, C.green),
                   card(Icons.forum_outlined, 'مشكلة اتضافت', m['problems'] ?? 0, C.blue2),
                   card(Icons.lightbulb_outline, 'حل ورد', m['solutions'] ?? 0, C.amber),
-                  card(Icons.thumb_up_outlined, 'تقييم "مفيد"', m['votes'] ?? 0, C.teal),
+                  card(Icons.verified_outlined, 'جهة رسمية موثقة', quickCards.map((c) => Uri.parse(c.source).host).toSet().length, C.teal),
                 ],
               ),
               const SizedBox(height: 20),
@@ -496,7 +513,7 @@ class ProfileScreen extends StatelessWidget {
               ])),
               const SizedBox(height: 14),
               row(Icons.person_outline, 'معلوماتي الشخصية', () => _editName(context)),
-              row(Icons.lock_reset, 'تغيير كلمة المرور بالإيميل', () async {
+              row(Icons.lock_reset, 'إعدادات الحساب (تغيير كلمة المرور)', () async {
                 try {
                   await app.b.resetPassword(u?.email ?? '');
                   if (context.mounted) toast(context, 'بعتنا لينك على بريدك');

@@ -464,13 +464,14 @@ const quickDisclaimer =
     'بيغطي المشاكل الشائعة المدرجة هنا بس، مش كل المشاكل. دي إرشادات استرشادية من مصادر رسمية، ومش بديل عن الجهة المسؤولة.';
 
 class QuickScreen extends StatefulWidget {
-  const QuickScreen({super.key});
+  final String initialQuery;
+  const QuickScreen({super.key, this.initialQuery = ''});
   @override
   State<QuickScreen> createState() => _QuickState();
 }
 
 class _QuickState extends State<QuickScreen> {
-  final ctl = TextEditingController();
+  late final ctl = TextEditingController(text: widget.initialQuery);
   @override
   Widget build(BuildContext context) {
     final q = ctl.text.trim();

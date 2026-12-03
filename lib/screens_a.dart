@@ -112,7 +112,15 @@ class SplashScreen extends StatelessWidget {
                 ],
                 const Spacer(flex: 3),
                 PrimaryBtn('ابدأ الآن', onTap: onStart),
-                const SizedBox(height: 26),
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: onStart,
+                  child: const Text.rich(TextSpan(children: [
+                    TextSpan(text: 'لديك حساب؟ ', style: TextStyle(color: C.sub)),
+                    TextSpan(text: 'تسجيل الدخول', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ])),
+                ),
+                const SizedBox(height: 22),
               ]),
             ),
           ),
@@ -235,14 +243,6 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(height: 18),
                     PrimaryBtn(signup ? 'إنشاء الحساب' : 'تسجيل الدخول',
                         onTap: submit, busy: busy),
-                    if (!signup)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                            onPressed: forgot,
-                            child: const Text('نسيت كلمة المرور؟',
-                                style: TextStyle(color: C.blue2))),
-                      ),
                     const SizedBox(height: 10),
                     const Row(children: [
                       Expanded(child: Divider(color: C.line)),
@@ -258,6 +258,13 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(height: 14),
                     OutlineBtn(signup ? 'عندي حساب بالفعل' : 'إنشاء حساب جديد',
                         onTap: () => setState(() => signup = !signup)),
+                    if (!signup)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: TextButton(
+                            onPressed: forgot,
+                            child: const Text('نسيت كلمة المرور؟', style: TextStyle(color: C.blue2))),
+                      ),
                     if (demoMode) ...[
                       const SizedBox(height: 16),
                       const Chip2('وضع تجريبي: أي بريد وكلمة مرور بتدخل', C.amber),
@@ -411,6 +418,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 ]),
               ),
               const SizedBox(height: 18),
+              const Align(
+                  alignment: Alignment.centerRight,
+                  child: Text('المشكلات الأكثر شيوعا', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+              const SizedBox(height: 10),
+              for (final e in const [
+                ['إجراءات استخراج الوثائق الرسمية', 'وثائق بطاقة', Icons.account_balance],
+                ['مشكلة في فاتورة الخدمات', 'فاتورة كهرباء', Icons.receipt_long],
+                ['عطل في الأجهزة المنزلية', 'صيانة أجهزة', Icons.build_outlined],
+                ['بحث عن فرص عمل', 'شغل', Icons.work_outline],
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Panel(
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => e[1] == 'شغل'
+                                ? SolutionsScreen(initialQuery: 'شغل')
+                                : QuickScreen(initialQuery: e[1] as String))),
+                    child: Row(children: [
+                      Icon(e[2] as IconData, color: C.teal),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(e[0] as String, style: const TextStyle(fontWeight: FontWeight.w600))),
+                      const Icon(Icons.chevron_left, color: C.sub),
+                    ]),
+                  ),
+                ),
+              const SizedBox(height: 14),
               Row(children: [
                 Expanded(
                     child: Text(cat == null ? 'أحدث المشكلات' : 'أحدث المشكلات: ${catOf(cat!).label}',
