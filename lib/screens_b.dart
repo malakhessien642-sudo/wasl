@@ -6,6 +6,7 @@ import 'quick.dart';
 import 'prices.dart';
 import 'jobs.dart';
 import 'guide.dart';
+import 'donate.dart';
 import 'screens_a.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -44,6 +45,7 @@ class MoreScreen extends StatelessWidget {
       item(Icons.menu_book_outlined, 'دليل WASL: مشاكل وحلول', () => const GuideScreen()),
       item(Icons.flash_on, 'حل سريع', () => const QuickScreen()),
       item(Icons.sell_outlined, 'الأسعار', () => const PricesScreen()),
+      item(Icons.volunteer_activism_outlined, 'موارد وتبرعات', () => const DonateScreen()),
       item(Icons.work_outline, 'وظائف', () => const JobsScreen()),
       item(Icons.lightbulb_outline, 'الحلول المقترحة', () => const SolutionsScreen()),
       item(Icons.timeline, 'متابعة مشكلاتي', () => const TrackScreen()),

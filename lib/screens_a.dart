@@ -5,6 +5,7 @@ import 'quick.dart';
 import 'prices.dart';
 import 'jobs.dart';
 import 'guide.dart';
+import 'donate.dart';
 import 'screens_b.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -496,7 +497,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final c = catOf(k);
     final sel = cat == k;
     return GestureDetector(
-      onTap: () => setState(() => cat = sel ? null : k),
+      onTap: () => k == 'resources'
+          ? Navigator.push(context, MaterialPageRoute(builder: (_) => const DonateScreen()))
+          : setState(() => cat = sel ? null : k),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
